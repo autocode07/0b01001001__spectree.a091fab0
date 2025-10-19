@@ -128,11 +128,6 @@ class SpecTree:
                     self.models[model.__name__] = model.schema()
                     setattr(validation, name, model.__name__)
 
-            if resp:
-                for model in resp.models:
-                    self.models[model.__name__] = model.schema()
-                validation.resp = resp
-
             if tags:
                 validation.tags = tags
 
