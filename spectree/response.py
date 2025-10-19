@@ -12,38 +12,47 @@ class Response:
     """
 
     def __init__(self, *codes, **code_models):
-        self.codes = []
+        """TODO: Implement this function"""
+        self._code_models = {}
+        
+        # Add codes without models (set to None)
         for code in codes:
-            assert code in DEFAULT_CODE_DESC, 'invalid HTTP status code'
-            self.codes.append(code)
-
-        self.code_models = {}
-        for code, model in code_models.items():
-            assert code in DEFAULT_CODE_DESC, 'invalid HTTP status code'
-            if model:
-                assert issubclass(model, BaseModel), 'invalid `pydantic.BaseModel`'
-                self.code_models[code] = model
-            else:
-                self.codes.append(code)
+            self._code_models[code] = None
+            
+        # Add code_models (may override codes with None)
+        self._code_models.update(code_models)
 
     def has_model(self):
         """
         :returns: boolean -- does this response has models or not
         """
-        return True if self.code_models else False
+        """TODO: Implement this function"""
+        return any(model is not None for model in self._code_models.values())
 
     def find_model(self, code):
         """
         :param code: ``r'\\d{3}'``
         """
-        return self.code_models.get(f'HTTP_{code}')
+        """TODO: Implement this function"""
+        # Look for HTTP_xxx format first
+        http_code = f"HTTP_{code}"
+        if http_code in self._code_models:
+            return self._code_models[http_code]
+        
+        # Look for other possible formats
+        for key, model in self._code_models.items():
+            if parse_code(key) == code:
+                return model
+        
+        return None
 
     @property
     def models(self):
         """
         :returns:  dict_values -- all the models in this response
         """
-        return self.code_models.values()
+        """TODO: Implement this function"""
+        return self._code_models.values()
 
     def generate_spec(self):
         """
@@ -51,23 +60,31 @@ class Response:
 
         :returns: JSON
         """
-        responses = {}
-        for code in self.codes:
-            responses[parse_code(code)] = {'description': DEFAULT_CODE_DESC[code]}
-
-        for code, model in self.code_models.items():
-            responses[parse_code(code)] = {
-                'description': DEFAULT_CODE_DESC[code],
-                'content': {
-                    'application/json': {
-                        'schema': {
-                            '$ref': f'#/components/schemas/{model.__name__}'
-                        }
+        """TODO: Implement this function"""
+        spec = {}
+        
+        for code_key, model in self._code_models.items():
+            # Extract numeric code
+            numeric_code = parse_code(code_key)
+            
+            # Get description from DEFAULT_CODE_DESC or use a default
+            description = DEFAULT_CODE_DESC.get(code_key, "Response")
+            
+            response_spec = {
+                "description": description
+            }
+            
+            # Add schema if model exists
+            if model is not None:
+                response_spec["content"] = {
+                    "application/json": {
+                        "schema": model.schema()
                     }
                 }
-            }
-
-        return responses
+            
+            spec[numeric_code] = response_spec
+        
+        return spec
 
 
 # according to https://tools.ietf.org/html/rfc2616#section-10
