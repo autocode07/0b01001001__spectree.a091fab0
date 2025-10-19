@@ -21,10 +21,10 @@ class Response:
         for code, model in code_models.items():
             assert code in DEFAULT_CODE_DESC, 'invalid HTTP status code'
             if model:
+                self.codes.append(code)
+            else:
                 assert issubclass(model, BaseModel), 'invalid `pydantic.BaseModel`'
                 self.code_models[code] = model
-            else:
-                self.codes.append(code)
 
     def has_model(self):
         """

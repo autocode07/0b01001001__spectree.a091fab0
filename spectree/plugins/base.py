@@ -59,4 +59,5 @@ class BasePlugin:
 
         get the endpoint function from routes
         """
-        raise NotImplementedError
+        """TODO: Implement this function"""
+        pass

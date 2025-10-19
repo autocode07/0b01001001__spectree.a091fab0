@@ -73,7 +73,8 @@ class FalconPlugin(BasePlugin):
         return routes
 
     def parse_func(self, route):
-        return route.method_map.items()
+        """TODO: Implement this function"""
+        pass
 
     def parse_path(self, route):
         subs, parameters = [], []
