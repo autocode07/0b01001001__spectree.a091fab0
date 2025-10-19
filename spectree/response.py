@@ -56,16 +56,7 @@ class Response:
             responses[parse_code(code)] = {'description': DEFAULT_CODE_DESC[code]}
 
         for code, model in self.code_models.items():
-            responses[parse_code(code)] = {
-                'description': DEFAULT_CODE_DESC[code],
-                'content': {
-                    'application/json': {
-                        'schema': {
-                            '$ref': f'#/components/schemas/{model.__name__}'
-                        }
-                    }
-                }
-            }
+            pass
 
         return responses
 
