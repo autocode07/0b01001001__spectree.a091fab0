@@ -120,14 +120,6 @@ class SpecTree:
 
             validation = async_validate if self.backend_name == 'starlette' else sync_validate
 
-            # register
-            for name, model in zip(('query', 'json', 'headers', 'cookies'),
-                                   (query, json, headers, cookies)):
-                if model is not None:
-                    assert (issubclass(model, BaseModel))
-                    self.models[model.__name__] = model.schema()
-                    setattr(validation, name, model.__name__)
-
             if resp:
                 for model in resp.models:
                     self.models[model.__name__] = model.schema()
